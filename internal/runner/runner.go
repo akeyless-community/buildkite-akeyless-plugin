@@ -10,7 +10,6 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -505,7 +504,7 @@ func envExports(raw string) ([]string, error) {
 		if !validEnvKey(key) {
 			continue
 		}
-		lines = append(lines, fmt.Sprintf("export %s=%s", key, strconv.Quote(val)))
+		lines = append(lines, fmt.Sprintf("export %s=%s", key, bashSingleQuote(val)))
 	}
 	return lines, nil
 }
@@ -536,9 +535,9 @@ func flattenJSONExports(m map[string]interface{}, prefix string) ([]string, erro
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, fmt.Sprintf("export %s=%s", name, strconv.Quote(string(b))))
+			out = append(out, fmt.Sprintf("export %s=%s", name, bashSingleQuote(string(b))))
 		default:
-			out = append(out, fmt.Sprintf("export %s=%s", name, strconv.Quote(fmt.Sprint(t))))
+			out = append(out, fmt.Sprintf("export %s=%s", name, bashSingleQuote(fmt.Sprint(t))))
 		}
 	}
 	return out, nil
@@ -578,7 +577,7 @@ func emitGitCredentials(raw string, debug bool) error {
 		}
 		u, err := url.Parse(line)
 		if err != nil {
-			return fmt.Errorf("parse credential url: %w", err)
+			return fmt.Errorf("invalid credential url format")
 		}
 		user := ""
 		pass := ""
@@ -589,7 +588,7 @@ func emitGitCredentials(raw string, debug bool) error {
 		host := u.Hostname()
 		port := u.Port()
 		if host == "" {
-			return fmt.Errorf("credential url missing host: %q", line)
+			return fmt.Errorf("credential url missing host")
 		}
 		hostOut := host
 		if port != "" {
