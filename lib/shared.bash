@@ -22,7 +22,7 @@ load_ssh_keys_from_list() {
 
 dump_env_diff() {
   if [[ "${BUILDKITE_PLUGIN_BUILDKITE_AKEYLESS_PLUGIN_DUMP_ENV:-}" =~ ^(true|1)$ ]]; then
-    echo "~~~ Environment variables that were set" >&2
-    comm -13 <(echo "$env_before") <(env | sort) || true
+    echo "~~~ Environment variables that were set (names only)" >&2
+    comm -13 <(printf '%s\n' "$env_before" | cut -d= -f1 | sort -u) <(env | cut -d= -f1 | sort -u) || true
   fi
 }
